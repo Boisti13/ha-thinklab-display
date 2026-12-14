@@ -4,6 +4,9 @@ All notable changes, newest first. Each release is tagged `vX.Y.Z` on `main`.
 
 ## Unreleased
 
+### Added
+- **Disk sensors**: one binary sensor per disk of the host (*Disk sda*, …; device class *running*): on while it spins, off while it sleeps (the host reads it without waking the disk; NVMe always counts as on). Disks that appear later are added; unavailable while the host link is stale. Needs board firmware 0.3.6.
+
 ## v0.2.1 — 2026-12-14
 
 ### Fixed

@@ -114,6 +114,9 @@
       },
       "fan_stalled": {
         "name": "Fan stalled"
+      },
+      "disk": {
+        "name": "Disk {disk}"
       }
     },
     "select": {

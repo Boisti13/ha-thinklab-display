@@ -187,3 +187,46 @@ async def test_firmware_without_fan2_fields(
     await hass.async_block_till_done()
     assert hass.states.get("sensor.thinklab_esp32_fan_2_speed").state == "unknown"
     assert hass.states.get("binary_sensor.thinklab_esp32_fan_stalled").state == "unknown"
+
+
+async def test_disks(
+    hass: HomeAssistant,
+    setup_board: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+):
+    """One sensor per disk; new disks are added, a stale host link makes them unavailable."""
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sda").state == "off"
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_nvme0n1").state == "on"
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sdb") is None
+
+    mock_board(
+        aioclient_mock,
+        disks=[
+            {"name": "sda", "active": True},
+            {"name": "nvme0n1", "active": True},
+            {"name": "sdb", "active": False},
+        ],
+    )
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sda").state == "on"
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sdb").state == "off"
+
+    mock_board(aioclient_mock, host_stale=True)
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sda").state == STATE_UNAVAILABLE
+    # gone from the host's answer: unavailable, not removed
+    assert hass.states.get("binary_sensor.thinklab_esp32_disk_sdb").state == STATE_UNAVAILABLE
+
+
+async def test_firmware_without_disks(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+):
+    mock_board(aioclient_mock, disks=None)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not [s for s in hass.states.async_entity_ids("binary_sensor") if "_disk_" in s]

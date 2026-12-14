@@ -24,6 +24,8 @@ the fan and the screen.
   (the board kicks it and raises its minimum duty by itself)
 - **Fan control**: a mode select (auto / manual) and a duty slider; manual
   mode ends on the board by itself after an hour or at 50 °C
+- **Disks**: one sensor per disk of the host, on while it spins and off
+  while it sleeps (read without waking it)
 - **Host link**: a problem sensor when the screen stops getting data from
   the Proxmox host, and the age of the last answer
 - **Screen buttons**: next page, redraw, restart the board
@@ -41,7 +43,8 @@ the fan and the screen.
 | 4 | Enter the board's web login (`WEB_USER`/`WEB_PASS` from its `secrets.ini`) |
 
 Needs board firmware **0.3.2** or later (fan 2 and the stall entities need
-0.3.4; with older firmware they stay *unknown*) (it sends the board's MAC address,
+0.3.4, the disk sensors 0.3.6; with older firmware they stay *unknown* or
+are not created) (it sends the board's MAC address,
 which the integration uses as the device's ID) and Home Assistant 2025.8 or
 later.
 
@@ -65,6 +68,7 @@ One device per board (named after its host name, e.g. *ThinkLab-esp32*).
 | Host link | binary sensor (problem) | on when the screen marks its data stale |
 | Fan stalled | binary sensor (problem) | a fan reads 0 rpm although it should run |
 | Fan | binary sensor (running) | fans on or off |
+| Disk sda, Disk nvme0n1, … | binary sensor (running) | one per disk the host reports: on = spinning, off = asleep (NVMe always on); unavailable while the host link is stale |
 | Fan mode | select | *auto* (temperature curve) or *manual* (keeps the current duty) |
 | Fan duty setting | number | sets manual mode at that duty, 0–100 % |
 | Next page, Redraw page | button | e-paper screen |

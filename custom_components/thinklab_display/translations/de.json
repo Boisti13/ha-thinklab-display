@@ -114,6 +114,9 @@
       },
       "fan_stalled": {
         "name": "Lüfter blockiert"
+      },
+      "disk": {
+        "name": "Laufwerk {disk}"
       }
     },
     "select": {
