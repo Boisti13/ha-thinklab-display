@@ -43,8 +43,8 @@ class ThinkLabFanMode(ThinkLabEntity, SelectEntity):
         """Switch mode; manual keeps the duty the fan runs at now."""
         client = self.coordinator.client
         if option == FAN_MODE_AUTO:
-            await self._act(client.set_fan_auto())
+            await self._act(client.set_fan_auto(), follow_up=True)
         else:
             duty = self.data.get("fan_pct")
             duty = duty if isinstance(duty, int) and duty >= 0 else 50
-            await self._act(client.set_fan_manual(duty))
+            await self._act(client.set_fan_manual(duty), follow_up=True)

@@ -42,8 +42,12 @@ class ThinkLabEntity(CoordinatorEntity[ThinkLabCoordinator]):
         """The latest status.json."""
         return self.coordinator.data
 
-    async def _act(self, call: Awaitable[None]) -> None:
-        """Run a command on the board, then read the status again."""
+    async def _act(self, call: Awaitable[None], *, follow_up: bool = False) -> None:
+        """Run a command on the board, then read the status again.
+
+        follow_up: read it once more a few seconds later, when the fan duty
+        has ramped to its new value (fan mode and duty commands).
+        """
         try:
             await call
         except ThinkLabError as err:
@@ -53,3 +57,5 @@ class ThinkLabEntity(CoordinatorEntity[ThinkLabCoordinator]):
                 translation_placeholders={"error": str(err)},
             ) from err
         await self.coordinator.async_request_refresh()
+        if follow_up:
+            self.coordinator.async_schedule_follow_up()

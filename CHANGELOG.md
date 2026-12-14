@@ -4,6 +4,9 @@ All notable changes, newest first. Each release is tagged `vX.Y.Z` on `main`.
 
 ## Unreleased
 
+### Fixed
+- After switching the fan back to auto (or setting a duty), the duty slider and sensor kept the old value until the next poll (30 s by default): the board ramps to the new duty at 10 %/s, so the read right after the command still saw the old one. The integration now reads the status again 12 s after a fan command.
+
 ## v0.2.0 — 2026-11-15
 
 ### Added

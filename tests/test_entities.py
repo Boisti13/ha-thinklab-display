@@ -83,6 +83,34 @@ async def test_select(
     assert "/api/fan/auto" in posts(aioclient_mock)
 
 
+async def test_duty_settles_after_auto(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+):
+    """Back to auto from 100 %: the board ramps down, HA reads it again shortly after."""
+    mock_board(aioclient_mock, fan_auto=False, fan_pct=100)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    number = "number.thinklab_esp32_fan_duty_setting"
+
+    mock_board(aioclient_mock, fan_auto=True, fan_pct=100)  # still ramping
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.thinklab_esp32_fan_mode", "option": "auto"},
+        blocking=True,
+    )
+    assert hass.states.get(number).state == "100"
+
+    mock_board(aioclient_mock, fan_auto=True, fan_pct=26)  # settled on the curve
+    freezer.tick(timedelta(seconds=13))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(number).state == "26"  # well before the 30-s poll
+
+
 @pytest.mark.parametrize(
     ("entity_id", "path"),
     [

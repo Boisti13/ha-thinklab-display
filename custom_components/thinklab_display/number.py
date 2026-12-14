@@ -41,4 +41,4 @@ class ThinkLabFanDuty(ThinkLabEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Manual at this duty; the board returns to auto after an hour or at 50 °C."""
-        await self._act(self.coordinator.client.set_fan_manual(round(value)))
+        await self._act(self.coordinator.client.set_fan_manual(round(value)), follow_up=True)
