@@ -4,6 +4,12 @@ All notable changes, newest first. Each release is tagged `vX.Y.Z` on `main`.
 
 ## Unreleased
 
+### Under the hood
+
+- Tests pin `habluetooth<10`: 10.0 renamed `util.recover_adapter`, which
+  pytest-homeassistant-custom-component's Bluetooth fixture still patches
+  (the weekly check on 2026-12-21 failed on it).
+
 ## v0.3.0 — 2026-12-14
 
 ### Added
