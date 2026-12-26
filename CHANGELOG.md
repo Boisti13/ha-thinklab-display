@@ -2,7 +2,7 @@
 
 All notable changes, newest first. Each release is tagged `vX.Y.Z` on `main`.
 
-## Unreleased
+## v0.3.1 — 2026-12-26
 
 ### Under the hood
 
